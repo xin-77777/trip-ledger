@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>旅途小帳本 — 多幣別匯率計算機與旅遊記帳</title>
+  <meta name="description" content="極簡、零廣告的多幣別匯率計算機與旅遊拍發票 AI 記帳 PWA，支援深淺色主題與離線使用。">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="旅途小帳本">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="./icons/icon.svg" alt="旅途小帳本圖示" width="30" height="30">
+        </div>
+        <h1 class="brand-title">旅途小帳本</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-quick-font" class="font-toggle-btn" aria-label="切換字體大小" aria-pressed="false" title="切換大字體">Aa 放大</button>
+        <button type="button" id="btn-open-settings" class="icon-btn" aria-label="設定" title="設定">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Single-Page Viewport -->
+    <main class="app-main">
+      <!-- ==================== TAB 1: 匯率換算 ==================== -->
+      <section id="tab-converter" class="tab-panel active" aria-label="匯率換算">
+        <div class="rate-status-bar">
+          <div class="rate-meta">
+            <span id="rate-updated-time" class="rate-time tabular">載入匯率中…</span>
+            <span id="offline-pill" class="offline-pill hidden">離線模式（使用上次匯率）</span>
+          </div>
+          <div class="rate-actions">
+            <button type="button" id="btn-refresh-rates" class="chip-btn icon-only" aria-label="重新整理匯率" title="重新整理匯率">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                <path d="M16 16h5v5"></path>
+              </svg>
+            </button>
+            <button type="button" id="btn-manage-currencies" class="chip-btn">＋管理貨幣</button>
+          </div>
+        </div>
+
+        <!-- 1.5% Credit Card Fee Quick Toggle Bar -->
+        <div class="fee-strip">
+          <button type="button" id="btn-toggle-card-fee" class="fee-toggle-pill" aria-pressed="false">
+            <span class="fee-toggle-dot" aria-hidden="true"></span>
+            <span>💳 +1.5% 刷卡手續費</span>
+          </button>
+          <span id="fee-strip-hint" class="fee-strip-hint">目前未加計刷卡手續費</span>
+        </div>
+
+        <!-- Scrollable Multi-Currency List -->
+        <div class="currency-list-wrap">
+          <div id="currency-list" class="currency-list" role="list"></div>
+          <div class="reorder-hint">點擊金額可複製 · 長按或拖曳左側圖示可排序</div>
+        </div>
+
+        <!-- Fixed Calculator Keypad Dock -->
+        <div class="calc-dock">
+          <div class="calc-expr-bar">
+            <div class="calc-expr-left">
+              <span id="calc-active-badge" class="calc-active-badge">🇰🇷 KRW</span>
+              <span id="calc-expr-text" class="calc-expr-text tabular">100 KRW ≈ 2.30 TWD</span>
+            </div>
+            <button type="button" id="btn-quick-log" class="quick-log-btn">＋記一筆</button>
+          </div>
+
+          <div id="keypad-grid" class="keypad-grid" role="group" aria-label="匯率計算機鍵盤">
+            <button type="button" class="key-btn key-fn key-clear" data-key="C" aria-label="全部清除">C</button>
+            <button type="button" class="key-btn key-fn" data-key="BACK" aria-label="倒退鍵">⌫</button>
+            <button type="button" class="key-btn key-op" data-key="÷" aria-label="除以">÷</button>
+            <button type="button" class="key-btn key-op" data-key="×" aria-label="乘以">×</button>
+
+            <button type="button" class="key-btn tabular" data-key="7">7</button>
+            <button type="button" class="key-btn tabular" data-key="8">8</button>
+            <button type="button" class="key-btn tabular" data-key="9">9</button>
+            <button type="button" class="key-btn key-op" data-key="−" aria-label="減去">−</button>
+
+            <button type="button" class="key-btn tabular" data-key="4">4</button>
+            <button type="button" class="key-btn tabular" data-key="5">5</button>
+            <button type="button" class="key-btn tabular" data-key="6">6</button>
+            <button type="button" class="key-btn key-op" data-key="+" aria-label="加上">+</button>
+
+            <button type="button" class="key-btn tabular" data-key="1">1</button>
+            <button type="button" class="key-btn tabular" data-key="2">2</button>
+            <button type="button" class="key-btn tabular" data-key="3">3</button>
+            <button type="button" class="key-btn key-eq" data-key="=" aria-label="等於">=</button>
+
+            <button type="button" class="key-btn tabular" data-key="00">00</button>
+            <button type="button" class="key-btn tabular" data-key="0">0</button>
+            <button type="button" class="key-btn" data-key="." aria-label="小數點">.</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 旅遊記帳 ==================== -->
+      <section id="tab-expenses" class="tab-panel" aria-label="旅遊記帳">
+        <div class="expenses-scroll">
+          <!-- Overview Card -->
+          <div class="summary-card">
+            <div class="summary-top">
+              <span id="summary-scope-label" class="summary-label">本次旅程總花費（換算台幣）</span>
+              <div class="segmented" role="group" aria-label="切換總計範圍">
+                <button type="button" id="btn-scope-all" class="seg-btn active">總花費</button>
+                <button type="button" id="btn-scope-today" class="seg-btn">今日</button>
+              </div>
+            </div>
+
+            <div class="summary-amount-row">
+              <div id="summary-total-twd" class="summary-total tabular">NT$0</div>
+              <div id="summary-count" class="summary-count tabular">0 筆紀錄</div>
+            </div>
+
+            <div id="cat-bar-track" class="cat-bar-track" aria-hidden="true"></div>
+            <div id="cat-chips" class="cat-chips"></div>
+          </div>
+
+          <!-- Date-Grouped Expense List -->
+          <div id="expense-groups" class="expense-groups"></div>
+        </div>
+
+        <!-- Floating Camera Action Button + Quick Manual Add -->
+        <div class="fab-cluster">
+          <button type="button" id="btn-fab-manual" class="fab-secondary" aria-label="手動記一筆" title="手動記一筆">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+          </button>
+          <button type="button" id="btn-fab-scan" class="fab-primary" aria-label="拍發票記帳">
+            <span style="font-size:1.25rem;line-height:1;" aria-hidden="true">📷</span>
+            <span>拍發票記帳</span>
+          </button>
+        </div>
+
+        <!-- Hidden File Inputs (Camera capture & Photo Gallery) -->
+        <input type="file" id="receipt-camera-input" accept="image/*" capture="environment" class="sr-only">
+        <input type="file" id="receipt-gallery-input" accept="image/*" class="sr-only">
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="bottom-nav" role="tablist" aria-label="主導覽列">
+      <button type="button" id="nav-converter" class="nav-item active" data-tab="converter" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 10h14l-4-4"></path>
+          <path d="M17 14H3l4 4"></path>
+        </svg>
+        <span>匯率換算</span>
+      </button>
+      <button type="button" id="nav-expenses" class="nav-item" data-tab="expenses" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+          <path d="M8 7h8"></path>
+          <path d="M8 11h8"></path>
+          <path d="M8 15h5"></path>
+        </svg>
+        <span>旅遊記帳</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: 拍發票來源選擇 ==================== -->
+  <div id="modal-scan-source" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scan-source-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="scan-source-title" class="modal-title">拍發票記帳</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-scan-source" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="action-sheet-list">
+          <button type="button" id="btn-pick-camera" class="action-sheet-btn">
+            <div class="action-sheet-icon">📷</div>
+            <div class="action-sheet-text">
+              <strong>開啟相機拍攝發票</strong>
+              <span>直接對準收據或發票拍照，自動 AI 辨識店家與金額</span>
+            </div>
+          </button>
+          <button type="button" id="btn-pick-gallery" class="action-sheet-btn">
+            <div class="action-sheet-icon">🖼️</div>
+            <div class="action-sheet-text">
+              <strong>從相簿選擇照片</strong>
+              <span>匯入先前拍好的收據照片進行辨識或存檔</span>
+            </div>
+          </button>
+          <button type="button" id="btn-pick-manual" class="action-sheet-btn">
+            <div class="action-sheet-icon">✏️</div>
+            <div class="action-sheet-text">
+              <strong>不拍發票，直接手動記帳</strong>
+              <span>快速輸入原幣金額與分類，自動換算台幣</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 確認 / 編輯記帳紀錄 ==================== -->
+  <div id="modal-expense" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="expense-modal-title" class="modal-title">確認紀錄</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-expense" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="expense-form-banner" class="info-banner hidden"></div>
+
+        <!-- Compressed Receipt Thumbnail Preview -->
+        <div id="receipt-preview-box" class="receipt-preview-box" style="display:none;">
+          <img id="form-receipt-thumb" class="receipt-thumb" alt="發票收據縮圖">
+          <div class="receipt-preview-info">
+            <strong style="font-size:0.86rem;">已附加發票縮圖</strong>
+            <span class="helper-text">點擊縮圖可放大檢視，已自動壓縮儲存於本機。</span>
+            <div class="receipt-preview-actions">
+              <button type="button" id="btn-change-receipt" class="btn btn-secondary btn-sm">更換照片</button>
+              <button type="button" id="btn-remove-receipt" class="btn btn-danger btn-sm">移除</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="add-receipt-btn-wrap">
+          <button type="button" id="btn-add-receipt-inline" class="btn btn-secondary btn-sm" style="width:100%;">📎 附加發票／收據照片（選填）</button>
+        </div>
+
+        <div class="form-section">
+          <div class="field">
+            <label for="exp-merchant">店家名稱 / 消費項目</label>
+            <input type="text" id="exp-merchant" class="input-control" placeholder="例如：明洞王妃家烤肉、機場快線">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="exp-currency">消費幣別</label>
+              <select id="exp-currency" class="input-control"></select>
+            </div>
+            <div class="field">
+              <label for="exp-amount">含稅實付金額</label>
+              <input type="number" id="exp-amount" step="any" min="0" inputmode="decimal" class="input-control tabular" placeholder="0">
+            </div>
+          </div>
+
+          <!-- Optional 1.5% Credit Card Foreign Transaction Fee -->
+          <label id="exp-card-fee-row" class="switch-row" for="exp-card-fee">
+            <div class="switch-row-text">
+              <span class="switch-row-title">💳 計入 1.5% 海外刷卡手續費</span>
+              <span class="switch-row-desc">換算台幣時自動加上 1.5% 國際交易手續費</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="exp-card-fee">
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <!-- Real-time TWD conversion preview -->
+          <div class="twd-preview-box">
+            <div>
+              <div id="exp-twd-preview-label" class="twd-preview-label">依當下匯率換算台幣</div>
+              <div id="exp-twd-rate-hint" class="helper-text" style="color:inherit;opacity:0.82;"></div>
+            </div>
+            <div id="exp-twd-preview" class="twd-preview-value tabular">約 NT$0</div>
+          </div>
+
+          <div class="field">
+            <label for="exp-date">消費日期</label>
+            <input type="date" id="exp-date" class="input-control">
+          </div>
+
+          <div class="field">
+            <label>消費分類</label>
+            <div id="exp-cat-selector" class="cat-selector"></div>
+          </div>
+
+          <div class="field">
+            <label for="exp-note">備註（選填）</label>
+            <input type="text" id="exp-note" class="input-control" placeholder="例如：刷卡免稅、兩人均分">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-delete-expense" class="btn btn-danger" style="display:none;">刪除</button>
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-expense">取消</button>
+        <button type="button" id="btn-save-expense" class="btn btn-primary">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 管理貨幣 ==================== -->
+  <div id="modal-manage-currencies" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manage-curr-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="manage-curr-title" class="modal-title">管理常用貨幣</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-manage-currencies" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tw-preset-bar">
+          <div class="tw-preset-text">
+            <strong>🇹🇼 台灣旅遊常用幣別</strong>
+            <span>日圓、韓元、美元、港幣、人民幣、泰銖、歐元、新幣、馬幣、越南盾、澳幣</span>
+          </div>
+          <button type="button" id="btn-add-tw-common" class="btn btn-primary btn-sm" style="flex:0 0 auto;">一鍵補齊</button>
+        </div>
+        <input type="search" id="currency-search-input" class="input-control" placeholder="搜尋貨幣代碼或名稱（例如：HKD、泰銖、澳幣）">
+        <div id="manage-currency-list" class="manage-currency-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 設定 ==================== -->
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">設定</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-settings" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Theme, Font Size & Card Fee Preferences -->
+        <div class="form-section">
+          <div class="section-heading">
+            <span>外觀主題</span>
+            <div class="segmented">
+              <button type="button" id="btn-theme-light" class="seg-btn">☀️ 淺色</button>
+              <button type="button" id="btn-theme-dark" class="seg-btn">🌙 深色</button>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <span>字體大小</span>
+            <div class="segmented">
+              <button type="button" id="btn-font-normal" class="seg-btn">標準</button>
+              <button type="button" id="btn-font-large" class="seg-btn">🔍 放大</button>
+            </div>
+          </div>
+
+          <label class="switch-row" for="settings-card-fee">
+            <div class="switch-row-text">
+              <span class="switch-row-title">💳 預設加計 1.5% 刷卡手續費</span>
+              <span class="switch-row-desc">換算台幣與新增外幣記帳時自動含 1.5% 手續費</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="settings-card-fee">
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Gemini API Key -->
+        <div class="form-section">
+          <h3 class="section-heading">拍發票 AI 辨識（Gemini API Key）</h3>
+          <div class="field">
+            <label for="settings-api-key">API Key（僅儲存在此裝置本機）</label>
+            <div class="input-with-btn">
+              <input type="password" id="settings-api-key" class="input-control" placeholder="輸入 Gemini API Key (AIza...)" autocomplete="off">
+              <button type="button" id="btn-toggle-key-vis" class="btn btn-secondary" style="height:44px;padding:0 14px;">顯示</button>
+            </div>
+            <p class="helper-text">金鑰只會安全儲存於手機瀏覽器 <code>localStorage</code>，絕不上傳至第三方伺服器。未填寫時仍可拍照存檔並手動記帳。</p>
+          </div>
+        </div>
+
+        <!-- Custom Exchange Rates -->
+        <div class="form-section">
+          <div class="section-heading">
+            <span>自訂匯率微調（1 TWD 可換外幣）</span>
+            <button type="button" id="btn-reset-custom-rates" class="btn btn-secondary btn-sm">重設即時匯率</button>
+          </div>
+          <p class="helper-text">可輸入實際換匯或信用卡結帳匯率（留空即使用即時匯率）。例如 1 台幣換 42.8 韓元，請輸入 <code>42.8</code>。</p>
+          <div id="custom-rates-list" class="custom-rate-list"></div>
+        </div>
+
+        <!-- Backup & Export -->
+        <div class="form-section">
+          <h3 class="section-heading">資料匯出與備份還原</h3>
+          <div class="data-btn-grid">
+            <button type="button" id="btn-export-csv" class="btn btn-secondary">📊 匯出 CSV</button>
+            <button type="button" id="btn-export-json" class="btn btn-secondary">💾 JSON 備份</button>
+            <button type="button" id="btn-import-json" class="btn btn-secondary btn-full">📥 匯入 JSON 還原備份</button>
+          </div>
+          <input type="file" id="import-json-input" accept="application/json,.json" class="sr-only">
+          <p class="helper-text">CSV 採 UTF-8 BOM 編碼可直接用 Excel 開啟；JSON 備份包含完整收據縮圖與個人設定。</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-settings">關閉</button>
+        <button type="button" id="btn-save-settings" class="btn btn-primary">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI OCR Loading Overlay ==================== -->
+  <div id="ocr-overlay" class="ocr-overlay" role="status" aria-live="polite">
+    <div class="ocr-card">
+      <img id="ocr-preview-img" class="ocr-preview-img" alt="正在辨識的發票照片">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="ocr-title">AI 正在辨識發票內容…</p>
+      <p class="ocr-desc">擷取店家名稱、日期、幣別與含稅實付金額</p>
+    </div>
+  </div>
+
+  <!-- ==================== Image Lightbox ==================== -->
+  <div id="image-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="發票放大檢視">
+    <button type="button" id="btn-close-lightbox" class="lightbox-close" aria-label="關閉預覽">✕</button>
+    <img id="lightbox-img" alt="發票收據放大圖">
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (classic defer for full offline file:// & PWA HTTPS compatibility) -->
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/rates.js"></script>
+  <script defer src="./js/ocr.js"></script>
+  <script defer src="./js/converter.js"></script>
+  <script defer src="./js/expenses.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
