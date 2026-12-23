@@ -4,11 +4,11 @@
    localStorage or IndexedDB user data.
    ========================================================================== */
 
-var CACHE_NAME = 'trip-ledger-v3';
+var CACHE_NAME = 'trip-ledger-v4';
 var STATIC_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.json?v=4',
   './css/styles.css',
   './js/data.js',
   './js/storage.js',
@@ -17,11 +17,11 @@ var STATIC_ASSETS = [
   './js/converter.js',
   './js/expenses.js',
   './js/app.js',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/icon.svg?v=4',
+  './icons/icon-192.png?v=4',
+  './icons/icon-512.png?v=4',
+  './icons/icon-maskable-512.png?v=4',
+  './icons/apple-touch-icon.png?v=4'
 ];
 
 self.addEventListener('install', function (event) {
