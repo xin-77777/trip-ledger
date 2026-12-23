@@ -1,6 +1,6 @@
 {
-  "name": "旅途小帳本",
-  "short_name": "旅途小帳本",
+  "name": "旅遊換匯記帳",
+  "short_name": "旅遊換匯記帳",
   "description": "極簡、零廣告的多幣別匯率計算機與旅遊拍發票 AI 記帳 PWA 應用程式，支援離線使用。",
   "start_url": "./index.html",
   "scope": "./",

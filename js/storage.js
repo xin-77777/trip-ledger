@@ -370,12 +370,12 @@ window.TripLedger = window.TripLedger || {};
       // UTF-8 BOM for Microsoft Excel compatibility with Traditional Chinese
       var csvContent = '\uFEFF' + lines.join('\r\n');
       var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      downloadBlob(blob, '旅途小帳本_' + TL.getTodayISO() + '.csv');
+      downloadBlob(blob, '旅遊換匯記帳_' + TL.getTodayISO() + '.csv');
     },
 
     exportJSON: function (expenses) {
       var payload = {
-        app: '旅途小帳本',
+        app: '旅遊換匯記帳',
         version: 1,
         exportedAt: new Date().toISOString(),
         settings: {
@@ -389,7 +389,7 @@ window.TripLedger = window.TripLedger || {};
         expenses: expenses
       };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
-      downloadBlob(blob, '旅途小帳本備份_' + TL.getTodayISO() + '.json');
+      downloadBlob(blob, '旅遊換匯記帳備份_' + TL.getTodayISO() + '.json');
     },
 
     importJSONFile: function (file) {

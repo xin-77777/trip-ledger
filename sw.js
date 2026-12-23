@@ -1,10 +1,10 @@
 /* ==========================================================================
-   旅途小帳本 — Service Worker (Offline-First PWA Static Asset Cache)
+   旅遊換匯記帳 — Service Worker (Offline-First PWA Static Asset Cache)
    Note: activate only clears outdated Caches API entries; never touches
    localStorage or IndexedDB user data.
    ========================================================================== */
 
-var CACHE_NAME = 'trip-ledger-v2';
+var CACHE_NAME = 'trip-ledger-v3';
 var STATIC_ASSETS = [
   './',
   './index.html',
